@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  llm-agents,
   ...
 }:
 
@@ -49,9 +48,8 @@ let
     ytarchive
   ];
 
-  # AI コーディングエージェント (nixpkgs 未収録のため llm-agents.nix から)
-  agentTools = [
-    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
+  agentTools = with pkgs; [
+    herdr
   ];
 
   # Neovim が PATH から呼ぶ LSP / formatter / linter

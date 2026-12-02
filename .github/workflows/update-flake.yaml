@@ -4,9 +4,9 @@ on:
     # 毎週月曜 03:00 UTC (JST 12:00)
     - cron: "0 3 * * 1"
   workflow_dispatch:
+# PR の作成は App のトークンで行うので GITHUB_TOKEN は読み取りだけ。
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -25,8 +25,17 @@ jobs:
       # 構成のビルドはこの PR に対して走る lint.yaml の build-darwin が確認する。
       - name: Evaluate flake outputs
         run: nix flake check --all-systems --no-build --show-trace
+      # GITHUB_TOKEN で作った PR は CI が承認待ちになるため、GitHub App として作る。
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.FLAKE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FLAKE_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
+          token: ${{ steps.app-token.outputs.token }}
           branch: update-flake-lock
           title: "chore: update flake.lock"
           commit-message: "chore: update flake.lock"

@@ -40,14 +40,6 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # nixpkgs 未収録の AI コーディングエージェント系 CLI (herdr など)
-    #
-    # nixpkgs を follows させないのは意図的。この flake の packages 出力は
-    # 全パッケージを一括評価するため、上流が pin した nixpkgs を差し替えると
-    # herdr と無関係なパッケージ (agent-browser の pnpm_11 など) の依存欠落で
-    # 評価ごと落ちる。上流のバイナリキャッシュも rev 一致時しか効かない。
-    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
@@ -106,7 +98,6 @@
                     zsh-completions
                     zsh-syntax-highlighting
                     lazyvim
-                    llm-agents
                     nix-index-database
                     ;
                   inherit (config._module.specialArgs) host;

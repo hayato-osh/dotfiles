@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # バイナリは packages.nix (llm-agents)。~/.config/herdr には socket や session.json も
+  # バイナリは packages.nix。~/.config/herdr には socket や session.json も
   # 置かれるので、ディレクトリごとではなく config.toml だけをリンクする。
   xdg.configFile."herdr/config.toml".source = (pkgs.formats.toml { }).generate "herdr-config.toml" {
     onboarding = false;
