@@ -36,6 +36,9 @@
       NSAutomaticQuoteSubstitutionEnabled = false;
       NSAutomaticSpellingCorrectionEnabled = false;
       AppleInterfaceStyle = "Dark";
+      # 単位は 15ms。どちらもシステム設定のスライダーの最速 (2 / 15) より速い
+      KeyRepeat = 1;
+      InitialKeyRepeat = 10;
     };
   };
 }
