@@ -79,12 +79,13 @@ fi
 [[ -x "$BREW_PREFIX/bin/brew" ]] && eval "$("$BREW_PREFIX/bin/brew" shellenv)"
 
 step "Nix"
-# --determinate は付けない。Determinate Nix は /etc/nix/nix.conf を自分で所有するため、
-# nix.conf を nix-darwin に管理させているこの構成と衝突する。
+# upstream の公式インストーラを使う。Determinate のインストーラは 2026 年から
+# Determinate Nix しか入れず、nix.conf を nix-darwin に管理させるこの構成と衝突する
+# (activation が "Determinate detected" で止まる)。
 if command -v nix >/dev/null 2>&1; then
   skip "$(command -v nix)"
 else
-  run bash -c "curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install"
+  run bash -c "curl --proto '=https' --tlsv1.2 -sSf -L https://nixos.org/nix/install | sh -s -- --daemon"
 fi
 # インストール直後のこのシェルでも nix を使えるようにする。
 if [[ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
