@@ -28,8 +28,7 @@
       # 画面共有で入っていないときは画面を消し、消えたらすぐロックする (screensaver)
       display = 10;
     };
-    # MacBook では未サポートの場合がある (systemsetup が黙って無視する)
-    restartAfterPowerFailure = true;
+    # restartAfterPowerFailure は MacBook で未サポート (activation が止まる)。停電はバッテリーが受ける
     restartAfterFreeze = true;
   };
 

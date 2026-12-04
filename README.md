@@ -37,7 +37,7 @@ git clone https://github.com/hayato-osh/dotfiles.git && cd dotfiles
 
 server プロファイルの中身:
 
-- OS — スリープ無効 (画面は 10 分で消えてロック) / 停電・フリーズ後の自動再起動 / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
+- OS — スリープ無効 (画面は 10 分で消えてロック) / フリーズ後の自動再起動 (停電はバッテリーが受ける) / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
 - 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
 - agent 用の標準ユーザーはまだ作らない。HM と常駐は主ユーザーで動く。そのユーザーで動かす物ができたら足す
 - cask — `ghostty` (画面共有での非常用) と Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
