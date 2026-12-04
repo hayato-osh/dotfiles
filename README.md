@@ -38,17 +38,20 @@ git clone https://github.com/hayato-osh/dotfiles.git && cd dotfiles
 server プロファイルの中身:
 
 - OS — スリープ無効 / 停電後の自動再起動 / OS 更新の自動インストール無効、オープンソース版 `tailscaled`
-- cask — `ghostty` (画面共有での非常用) だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
+- cask — `ghostty` (画面共有での非常用) と Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
-- 常駐 — `claude remote-control --name sub` (launchd、ログは `~/Library/Logs/claude-remote-control.log`)
+- 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
 - 入口セッション用の `~/CLAUDE.md`
 
-HM の launchd agent はデスクトップにログインしたセッションで動く。電源断から戻ったときのため、システム設定で自動ログインを有効にしておく。
+HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。電源断から戻ったときのため、システム設定で自動ログインを有効にしておく。
 
 初回 switch のあとに手でやること:
 
 - `sudo tailscale up --ssh` — tailnet へのログインと Tailscale SSH の有効化 (1 度だけ)
 - `claude` を 1 度起動してログインする。未ログインの間 remote-control は落ちては再起動を繰り返す。ログイン後は `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.claude-remote-control`
+- 作業機の Orca を server とペアリングする。server で `orca pair --address "$(tailscale ip -4)"` を打ち、出たリンクを作業機の Orca の Settings → Remote Orca Servers → Add Server に貼る。リンクは使うまで同じ物が出る。作り直すときは `--rotate`
+
+agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.<名前>` で起動し直す (`<名前>` は `claude-remote-control` か `orca-serve`)。`orca-serve` は `--supervise` で自前の再起動を繰り返し、15 分に 6 回落ちると諦めて止まる。諦めた後は新しいビルドが入るまで kickstart しても起動を拒否するので、`~/Library/Logs/orca-serve.log` で原因を見て直し、`brew upgrade --cask stablyai/orca/orca` してから kickstart する。
 
 ## 構成
 

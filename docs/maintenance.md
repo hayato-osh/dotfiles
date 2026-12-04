@@ -94,4 +94,5 @@ home.packages = lib.optionals (host.profile == "work") [ pkgs.awscli2 ];
 - **署名した本人のコミットが `git log --show-signature` で `No principal matched`** — `~/.config/git/allowed_signers` に `<email> <公開鍵>` の行が無い。GitHub 上の Verified 表示とは独立 (あちらは GitHub に登録した Signing key を見る)
 - **`mas: not signed in`** — App Store にサインインしてから再 switch
 - **`Cask '<name>' definition is invalid`** — `brew update` してから再 switch
+- **server の `orca-serve` / `claude-remote-control` が動いていない** — `~/Library/Logs/<名前>.log` を見てから `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.<名前>`。ペアリングのやり直しは README の server ホストの節
 - **`hm-session-vars.sh: no such file`** — `.zprofile` で手動 source している行を消す。HM が `.zshenv` から store のパスを直接 source している

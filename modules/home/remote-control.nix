@@ -1,4 +1,5 @@
-# server ホスト専用。スマホの Claude アプリから入る Remote Control セッションを常駐させる。
+# server ホスト専用の常駐エージェント。スマホの Claude アプリから入る Remote Control と、
+# Orca のヘッドレスランタイム。互いに依存させない (片方が落ちてももう片方は動く)。
 {
   config,
   host,
@@ -6,6 +7,19 @@
   ...
 }:
 
+let
+  path = lib.concatStringsSep ":" [
+    "/etc/profiles/per-user/${host.username}/bin"
+    "/run/current-system/sw/bin"
+    "/nix/var/nix/profiles/default/bin"
+    "/opt/homebrew/bin"
+    "/usr/bin"
+    "/bin"
+    "/usr/sbin"
+    "/sbin"
+  ];
+  log = name: "${host.homeDirectory}/Library/Logs/${name}.log";
+in
 lib.mkIf (host.profile == "server") {
   # claude 本体は mise (mise.nix) が持つので、mise exec 経由で解決する。
   launchd.agents.claude-remote-control = {
@@ -21,20 +35,31 @@ lib.mkIf (host.profile == "server") {
         "sub"
       ];
       WorkingDirectory = host.homeDirectory;
-      EnvironmentVariables.PATH = lib.concatStringsSep ":" [
-        "/etc/profiles/per-user/${host.username}/bin"
-        "/run/current-system/sw/bin"
-        "/nix/var/nix/profiles/default/bin"
-        "/opt/homebrew/bin"
-        "/usr/bin"
-        "/bin"
-        "/usr/sbin"
-        "/sbin"
-      ];
+      EnvironmentVariables.PATH = path;
       RunAtLoad = true;
       KeepAlive = true;
-      StandardOutPath = "${host.homeDirectory}/Library/Logs/claude-remote-control.log";
-      StandardErrorPath = "${host.homeDirectory}/Library/Logs/claude-remote-control.log";
+      StandardOutPath = log "claude-remote-control";
+      StandardErrorPath = log "claude-remote-control";
+    };
+  };
+
+  # バイナリは cask (hosts/server)。公開アドレスは拒否し、LAN と Tailscale からだけ受ける。
+  launchd.agents.orca-serve = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/Applications/Orca.app/Contents/Resources/bin/orca"
+        "serve"
+        "--refuse-public"
+        "--supervise"
+      ];
+      WorkingDirectory = host.homeDirectory;
+      EnvironmentVariables.PATH = path;
+      RunAtLoad = true;
+      # --supervise が自前で再起動し、諦めたときは exit 0 する。そのときは launchd も止める。
+      KeepAlive.SuccessfulExit = false;
+      StandardOutPath = log "orca-serve";
+      StandardErrorPath = log "orca-serve";
     };
   };
 
@@ -42,12 +67,14 @@ lib.mkIf (host.profile == "server") {
   home.file."CLAUDE.md".text = ''
     # 入口セッション向けの指示
 
-    スマホから Remote Control で入る入口セッション用。作業は入口セッション自身がやる。
+    スマホから Remote Control で入る入口セッション用。Orca の worker や bot として起動されている場合は従わず、渡されたタスクだけをこなす。
 
     ## 仕事の進め方
 
+    - このマシンでは `orca serve` が常駐していて、Orca の bot が調整役を務める
     - 小さな作業や調べものは、その場で直接やる
-    - 大きい開発作業や並列で進めたい作業は、タスクごとに git worktree を切ってそこで進める (subagent を使ってよい)
+    - 大きい開発作業・並列で進めたい作業・PR の見張りは Orca に渡す。`orca orchestration` で bot か worker に頼む
+    - Orca が応答しないときは待たない。タスクごとに git worktree を切って自分で進める (subagent を使ってよい)
     - 変更はブランチを push して PR を出すところまで。マージはしない
 
     ## リポジトリの置き場
