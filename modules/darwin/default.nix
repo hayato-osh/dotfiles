@@ -44,6 +44,14 @@
     enableGlobalCompInit = false;
   };
 
+  # リモートログインの On/Off はホスト側で決める (personal は macOS 任せ、server は切る)。
+  # 全ホストで鍵認証だけに絞る: sshd は全インターフェースで待ち受け、アプリ単位の
+  # ファイアウォールでは Wi-Fi 側を塞げないため、パスワードの総当たりを根元で断つ。
+  services.openssh.extraConfig = ''
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+  '';
+
   fonts.packages = with pkgs; [
     nerd-fonts.hack
     nerd-fonts._3270
