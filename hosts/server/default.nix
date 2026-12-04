@@ -1,6 +1,6 @@
 # 常時稼働のホームサーバ (AC 給電のまま触らない MacBook)。Tailscale 経由でだけ触る。
 # ホスト名は公開しないので、エントリは追跡外の hosts.local.nix に置く (README)。
-{ host, pkgs, ... }:
+{ host, ... }:
 
 {
   imports = [
@@ -61,16 +61,4 @@
       launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist
     fi
   '';
-
-  # agent 用の標準ユーザー (管理者ではない)。パスワードは手で `sudo passwd agent`。
-  # HM と launchd agents はまだ host.username のまま動かしている。
-  users.knownUsers = [ "agent" ];
-  users.users.agent = {
-    uid = 510;
-    gid = 20; # staff
-    home = "/Users/agent";
-    createHome = true;
-    shell = pkgs.zsh;
-    isHidden = false;
-  };
 }

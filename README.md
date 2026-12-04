@@ -39,7 +39,7 @@ server プロファイルの中身:
 
 - OS — スリープ無効 (画面は 10 分で消えてロック) / 停電・フリーズ後の自動再起動 / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
 - 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
-- ユーザー — agent 用の標準ユーザー `agent` (uid 510)。HM と常駐はまだ主ユーザーで動く
+- agent 用の標準ユーザーはまだ作らない。HM と常駐は主ユーザーで動く。そのユーザーで動かす物ができたら足す
 - cask — `ghostty` (画面共有での非常用) と Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
@@ -47,7 +47,7 @@ server プロファイルの中身:
 
 HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。FileVault を有効にしているので自動ログインはできない。停電などの予定外の再起動のあとは FileVault の解錠画面で止まり、解錠するまで Remote Control も Orca も起動しない。解錠は実機の前でやる (画面共有は解錠前には使えない)。予定した再起動は `sudo fdesetup authrestart` で、解錠を済ませた状態で再起動させる。
 
-宣言できず手でやるもの: FileVault の有効化と復旧キーの保管、Apple ID、各ログイン (`claude` / `tailscale up` / `gh auth login` / 1Password)、プライバシー権限 (フルディスクアクセス・画面収録・アクセシビリティ。画面共有で入って 1 度だけ許可する)、ユーザーのパスワード (`sudo passwd agent` も含む)。
+宣言できず手でやるもの: FileVault の有効化と復旧キーの保管、Apple ID、各ログイン (`claude` / `tailscale up` / `gh auth login` / 1Password)、プライバシー権限 (フルディスクアクセス・画面収録・アクセシビリティ。画面共有で入って 1 度だけ許可する)、ユーザーのパスワード。
 
 初回 switch のあとに手でやること:
 
@@ -55,7 +55,11 @@ HM の launchd agent はデスクトップにログインしたセッション�
 - `claude` を 1 度起動してログインする。未ログインの間 remote-control は落ちては再起動を繰り返す。ログイン後は `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.claude-remote-control`
 - 作業機の Orca を server とペアリングする。server で `orca pair --address "$(tailscale ip -4)"` を打ち、出たリンクを作業機の Orca の Settings → Remote Orca Servers → Add Server に貼る。リンクは使うまで同じ物が出る。作り直すときは `--rotate`
 
-agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.<名前>` で起動し直す (`<名前>` は `claude-remote-control` か `orca-serve`)。`orca-serve` は `--supervise` で自前の再起動を繰り返し、15 分に 6 回落ちると諦めて止まる。諦めた後は新しいビルドが入るまで kickstart しても起動を拒否するので、`~/Library/Logs/orca-serve.log` で原因を見て直し、`brew upgrade --cask stablyai/orca/orca` してから kickstart する。
+agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/<label>` で起動し直す。label は Remote Control が `org.nix-community.home.claude-remote-control`、Orca が `com.stablyai.orca.serve`。
+
+Orca は `--supervise` で自前の再起動を繰り返し、15 分に 6 回落ちると諦めて止まる。諦めたことはビルドごとに `~/Library/Application Support/orca/serve-supervisor-brake.json` に記録され、同じビルドのままでは kickstart しても起動を拒否する。最新版のまま `brew upgrade` しても何も変わらない。`~/Library/Logs/orca-serve.log` で原因を見て直し、`rm ~/Library/Application\ Support/orca/serve-supervisor-brake.json` してから kickstart する。代わりに、手で 1 度 `orca serve --supervise --force` を打っても記録が消える。
+
+tailscaled (nixpkgs 版) はファイアウォールの許可リストに入れていないので、Tailscale は DERP の中継を通る。直接つなぎたいときは `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add <tailscaled のパス>` で足す。
 
 ## 構成
 

@@ -44,14 +44,18 @@ lib.mkIf (host.profile == "server") {
   };
 
   # バイナリは cask (hosts/server)。公開アドレスは拒否し、LAN と Tailscale からだけ受ける。
+  # Label は Orca が自前の supervisor と見なす名前 (アプリ更新中は止めて待つ、`orca serve service status` に出る)。
+  # ログに平文のペアリングリンクを残さない。ペアリングは `orca pair` で出す。
   launchd.agents.orca-serve = {
     enable = true;
     config = {
+      Label = "com.stablyai.orca.serve";
       ProgramArguments = [
         "/Applications/Orca.app/Contents/Resources/bin/orca"
         "serve"
-        "--refuse-public"
         "--supervise"
+        "--no-pairing"
+        "--refuse-public"
       ];
       WorkingDirectory = host.homeDirectory;
       EnvironmentVariables.PATH = path;
