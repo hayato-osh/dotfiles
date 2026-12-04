@@ -165,6 +165,11 @@ if command -v nh >/dev/null 2>&1; then
   # nh は自分で昇格するので sudo を付けない (root で呼ぶと弾かれる)。
   run nh darwin switch path:. -H "$PROFILE"
 else
+  # Nix のインストーラが書いた /etc を退避する。残すと activation が
+  # "Unexpected files in /etc" で止まる。中身は nix-darwin が置き直す。
+  for f in /etc/nix/nix.conf /etc/zshrc /etc/bashrc; do
+    [[ -f "$f" && ! -L "$f" ]] && run sudo mv "$f" "$f.before-nix-darwin"
+  done
   # 初回は nh も darwin-rebuild もまだ入っていないので nix run で起動する。
   # upstream Nix は flakes が既定で無効。有効にする nix.conf はこの switch で入る。
   run sudo "$(command -v nix)" --extra-experimental-features 'nix-command flakes' \
