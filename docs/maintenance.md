@@ -67,7 +67,7 @@ switch が落ちること自体は想定内。世代が残っているので rol
 ## ホストを足す
 
 1. `flake.nix` の `publicHosts` に 1 エントリ (`hostName` / `system` / `username`、任意で `dotfilesPath`)。公開したくないマシンは同じ形を**追跡外の `hosts.local.nix`** に書く
-2. `hosts/<profile>/default.nix` を作る。`nixpkgs.hostPlatform` と、共通 cask (`modules/darwin/apps.nix`) との差分だけ
+2. `hosts/<profile>/default.nix` を作る。`nixpkgs.hostPlatform` と、作業機なら `modules/darwin/workstation.nix` を import して差分の cask だけ足す
 3. `git add --intent-to-add hosts/<profile>/default.nix`
 4. そのマシンで `./scripts/bootstrap.sh`
 
@@ -94,4 +94,5 @@ home.packages = lib.optionals (host.profile == "work") [ pkgs.awscli2 ];
 - **署名した本人のコミットが `git log --show-signature` で `No principal matched`** — `~/.config/git/allowed_signers` に `<email> <公開鍵>` の行が無い。GitHub 上の Verified 表示とは独立 (あちらは GitHub に登録した Signing key を見る)
 - **`mas: not signed in`** — App Store にサインインしてから再 switch
 - **`Cask '<name>' definition is invalid`** — `brew update` してから再 switch
+- **server の `orca-serve` / `claude-remote-control` が動いていない** — `~/Library/Logs/<名前>.log` を見てから `launchctl kickstart -k gui/$(id -u)/<label>`。label と、Orca が起動を拒否し続けるときの直し方、ペアリングのやり直しは README の server ホストの節
 - **`hm-session-vars.sh: no such file`** — `.zprofile` で手動 source している行を消す。HM が `.zshenv` から store のパスを直接 source している
