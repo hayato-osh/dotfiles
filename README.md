@@ -43,7 +43,7 @@ server プロファイルの中身:
 - cask — `ghostty` (画面共有での非常用)・Chrome・Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
-- 入口セッション用の `~/CLAUDE.md`
+- 入口セッション用の `~/entry` (`CLAUDE.md` と、`~/project` / `~/side` に届かせる `.claude/settings.json`)。Remote Control はここで動く
 
 HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。FileVault を有効にしているので自動ログインはできない。停電などの予定外の再起動のあとは FileVault の解錠画面で止まり、解錠するまで Remote Control も Orca も起動しない。解錠は実機の前でやる (画面共有は解錠前には使えない)。予定した再起動は `sudo fdesetup authrestart` で、解錠を済ませた状態で再起動させる。
 
@@ -52,7 +52,7 @@ HM の launchd agent はデスクトップにログインしたセッション�
 初回 switch のあとに手でやること:
 
 - `sudo tailscale up --ssh` — tailnet へのログインと Tailscale SSH の有効化 (1 度だけ)
-- `claude` を 1 度起動してログインする。未ログインの間 remote-control は落ちては再起動を繰り返す。ログイン後は `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.claude-remote-control`
+- `cd ~/entry && claude` を 1 度起動し、trust の確認を受け入れてログインする。済むまで remote-control は落ちては再起動を繰り返す。済んだら `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.claude-remote-control`
 - 作業機の Orca を server とペアリングする。server で `orca pair --address "$(tailscale ip -4)"` を打ち、出たリンクを作業機の Orca の Settings → Remote Orca Servers → Add Server に貼る。リンクは使うまで同じ物が出る。作り直すときは `--rotate`
 
 agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/<label>` で起動し直す。label は Remote Control が `org.nix-community.home.claude-remote-control`、Orca が `com.stablyai.orca.serve`。

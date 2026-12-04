@@ -34,7 +34,8 @@ lib.mkIf (host.profile == "server") {
         "--name"
         "sub"
       ];
-      WorkingDirectory = host.homeDirectory;
+      # ホームディレクトリの trust は保存されず、launchd からは確認を出せないので落ちる。
+      WorkingDirectory = "${host.homeDirectory}/entry";
       EnvironmentVariables.PATH = path;
       RunAtLoad = true;
       KeepAlive = true;
@@ -67,8 +68,8 @@ lib.mkIf (host.profile == "server") {
     };
   };
 
-  # 入口セッション (WorkingDirectory = ~) が読む指示。
-  home.file."CLAUDE.md".text = ''
+  # 入口セッション (WorkingDirectory = ~/entry) が読む指示。
+  home.file."entry/CLAUDE.md".text = ''
     # 入口セッション向けの指示
 
     スマホから Remote Control で入る入口セッション用。Orca の worker や bot として起動されている場合は従わず、渡されたタスクだけをこなす。
@@ -87,4 +88,12 @@ lib.mkIf (host.profile == "server") {
     - 副業のリポジトリは `~/side/` 配下
     - この 2 つを混ぜない。片方の作業でもう片方のコード・認証情報・設定を使わない
   '';
+
+  # 入口からリポジトリの置き場に届かせる。trust を受け入れた後にだけ効く。
+  home.file."entry/.claude/settings.json".text = builtins.toJSON {
+    permissions.additionalDirectories = [
+      "${host.homeDirectory}/project"
+      "${host.homeDirectory}/side"
+    ];
+  };
 }
