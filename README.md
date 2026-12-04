@@ -37,13 +37,17 @@ git clone https://github.com/hayato-osh/dotfiles.git && cd dotfiles
 
 server プロファイルの中身:
 
-- OS — スリープ無効 / 停電後の自動再起動 / OS 更新の自動インストール無効、オープンソース版 `tailscaled`
+- OS — スリープ無効 (画面は 10 分で消えてロック) / 停電・フリーズ後の自動再起動 / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
+- 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
+- ユーザー — agent 用の標準ユーザー `agent` (uid 510)。HM と常駐はまだ主ユーザーで動く
 - cask — `ghostty` (画面共有での非常用) と Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
 - 入口セッション用の `~/CLAUDE.md`
 
-HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。電源断から戻ったときのため、システム設定で自動ログインを有効にしておく。
+HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。FileVault を有効にしているので自動ログインはできない。停電などの予定外の再起動のあとは FileVault の解錠画面で止まり、解錠するまで Remote Control も Orca も起動しない。解錠は実機の前でやる (画面共有は解錠前には使えない)。予定した再起動は `sudo fdesetup authrestart` で、解錠を済ませた状態で再起動させる。
+
+宣言できず手でやるもの: FileVault の有効化と復旧キーの保管、Apple ID、各ログイン (`claude` / `tailscale up` / `gh auth login` / 1Password)、プライバシー権限 (フルディスクアクセス・画面収録・アクセシビリティ。画面共有で入って 1 度だけ許可する)、ユーザーのパスワード (`sudo passwd agent` も含む)。
 
 初回 switch のあとに手でやること:
 
