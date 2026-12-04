@@ -12,6 +12,8 @@
     # 作業機共通は modules/darwin/workstation.nix。ここは個人機だけに入れるもの。
     casks = [
       "1password"
+      "android-studio"
+      "blackhole-2ch"
       "discord"
       "obsidian"
       "spotify"
