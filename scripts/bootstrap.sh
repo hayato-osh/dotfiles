@@ -166,7 +166,9 @@ if command -v nh >/dev/null 2>&1; then
   run nh darwin switch path:. -H "$PROFILE"
 else
   # 初回は nh も darwin-rebuild もまだ入っていないので nix run で起動する。
-  run sudo "$(command -v nix)" run nix-darwin -- switch --flake "path:.#$PROFILE"
+  # upstream Nix は flakes が既定で無効。有効にする nix.conf はこの switch で入る。
+  run sudo "$(command -v nix)" --extra-experimental-features 'nix-command flakes' \
+    run nix-darwin -- switch --flake "path:.#$PROFILE"
 fi
 
 step "残りは手作業"
