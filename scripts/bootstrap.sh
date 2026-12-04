@@ -132,14 +132,20 @@ else
   if [[ ! -f "$SE_KEY" ]]; then
     # -k p-256-ne = Secure Enclave 内で生成され取り出せない鍵。
     # -t none = 使用のたびの生体認証を求めない (求めるとコミットのたびに止まる)。
-    run sc_auth create-ctk-identity -l secure-enclave -k p-256-ne -t none
+    # 再実行で鍵を増やさない。増えると -K が同名ファイルを複数書こうとして止まる。
+    if ! sc_auth list-ctk-identities 2>/dev/null | grep -q secure-enclave; then
+      run sc_auth create-ctk-identity -l secure-enclave -k p-256-ne -t none
+    fi
     # -K が書き出すのは鍵本体ではなくハンドル。出力先が cwd 固定なので隔離して走らせる。
     tmp="$(mktemp -d)"
     (cd "$tmp" && /usr/bin/ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N "")
+    # ファイル名に label などの接尾辞が付くので決め打ちしない。
+    pubs=("$tmp"/*.pub)
+    ((${#pubs[@]} == 1)) || die "Secure Enclave の鍵が複数ある (sc_auth list-ctk-identities で確認)"
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
-    mv "$tmp/id_ecdsa_sk_rk" "$SE_KEY"
-    mv "$tmp/id_ecdsa_sk_rk.pub" "$SE_KEY.pub"
+    mv "${pubs[0]%.pub}" "$SE_KEY"
+    mv "${pubs[0]}" "$SE_KEY.pub"
     rm -rf "$tmp"
   fi
 
