@@ -57,7 +57,9 @@ HM の launchd agent はデスクトップにログインしたセッション�
 
 agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/<label>` で起動し直す。label は Remote Control が `org.nix-community.home.claude-remote-control`、Orca が `com.stablyai.orca.serve`。
 
-Orca は `--supervise` で自前の再起動を繰り返し、15 分に 6 回落ちると諦めて止まる。諦めたことはビルドごとに `~/Library/Application Support/orca/serve-supervisor-brake.json` に記録され、同じビルドのままでは kickstart しても起動を拒否する。最新版のまま `brew upgrade` しても何も変わらない。`~/Library/Logs/orca-serve.log` で原因を見て直し、`rm ~/Library/Application\ Support/orca/serve-supervisor-brake.json` してから kickstart する。代わりに、手で 1 度 `orca serve --supervise --force` を打っても記録が消える。
+Orca は `--supervise` で自前の再起動を繰り返し、15 分に 6 回落ちると諦めて止まる。諦めたことはビルドごとに `~/Library/Application Support/orca/serve-supervisor-brake.json` に記録され、同じビルドのままでは kickstart しても起動を拒否する。最新版のまま `brew upgrade` しても何も変わらない。`~/Library/Logs/orca-serve.log` で原因を見て直し、`rm ~/Library/Application\ Support/orca/serve-supervisor-brake.json` してから kickstart する。代わりに、手で 1 度 `orca serve --supervise --force` を打っても記録が消える。この場合はそのターミナルで serve が動き続けるので、Ctrl+C で止めてから kickstart する。
+
+諦めたときのログは `orca serve service install` を打ち直すよう勧めてくるが、打たない。label が同じなので、HM が置いた `~/Library/LaunchAgents/com.stablyai.orca.serve.plist` が上書きされる。直すのは上の `rm` の手順でやる。打ってしまったときは `darwin-rebuild switch` で HM の plist に戻るはずなので、戻ったかを確かめる。
 
 tailscaled (nixpkgs 版) はファイアウォールの許可リストに入れていないので、Tailscale は DERP の中継を通る。直接つなぎたいときは `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add <tailscaled のパス>` で足す。
 
