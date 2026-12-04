@@ -40,7 +40,7 @@ server プロファイルの中身:
 - OS — スリープ無効 (画面は 10 分で消えてロック) / フリーズ後の自動再起動 (停電はバッテリーが受ける) / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
 - 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
 - agent 用の標準ユーザーはまだ作らない。HM と常駐は主ユーザーで動く。そのユーザーで動かす物ができたら足す
-- cask — `ghostty` (画面共有での非常用) と Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
+- cask — `ghostty` (画面共有での非常用)・Chrome・Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
 - 入口セッション用の `~/CLAUDE.md`

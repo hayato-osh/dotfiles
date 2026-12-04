@@ -14,6 +14,7 @@
     taps = [ "stablyai/orca" ];
     casks = [
       "ghostty" # 画面共有で入ったときの非常用
+      "google-chrome"
       "stablyai/orca/orca" # orca serve (modules/home/remote-control.nix)
     ];
   };
