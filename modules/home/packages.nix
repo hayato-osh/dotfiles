@@ -86,8 +86,10 @@ in
   programs.gh = {
     enable = true;
     extensions = [ pkgs.gh-stack ];
-    # git の認証は osxkeychain のまま (git.nix)
-    gitCredentialHelper.enable = false;
+    # git の認証は osxkeychain のまま (git.nix)。ただし server は GUI ログインが
+    # 無く login keychain がロックされたままで書き込めない (errSecWrPerm -61) ので、
+    # gh のトークン (~/.config/gh/hosts.yml) を使う。
+    gitCredentialHelper.enable = host.profile == "server";
     settings.aliases.co = "pr checkout";
   };
 
