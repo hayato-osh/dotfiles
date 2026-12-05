@@ -55,7 +55,10 @@
   services.openssh.enable = false;
 
   # 画面共有は nix-darwin にオプションが無いので launchctl で起こす (権限の付与と非常用。FileVault の解錠前には使えない)。
+  # 蓋を閉じてもスリープさせない。power.sleep.computer は idle だけで、蓋閉じは別 (nix-darwin にオプション無し)。
   system.activationScripts.postActivation.text = ''
+    pmset -a disablesleep 1
+
     if ! launchctl print system/com.apple.screensharing &> /dev/null; then
       launchctl enable system/com.apple.screensharing
       launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist
