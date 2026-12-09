@@ -1,0 +1,29 @@
+# Drive an interactive zsh like a user typing at a prompt.
+# Each argv entry is one command line. After each, a sentinel prints the exit
+# code; the typed text spells it differently, so the echo never matches.
+set timeout 30
+log_file -noappend $env(VERIFY_LOG)
+spawn -noecho $env(VERIFY_ZSH) -d -i
+
+proc settle {} {
+  send "print -r -- \"__VERIFY_\${:-DONE}__ rc=\$?\"\r"
+  expect {
+    -re {__VERIFY_DONE__ rc=([0-9]+)} { return $expect_out(1,string) }
+    timeout { send_user "\nverify: timeout waiting for prompt\n"; exit 1 }
+    eof { send_user "\nverify: shell exited early\n"; exit 1 }
+  }
+}
+
+# Startup: the first sentinel proves the rc finished and zle took input.
+# zsh-defer then loads deferred plugins while the line editor is idle.
+settle
+sleep 2
+settle
+
+foreach cmd $argv {
+  send -- "$cmd\r"
+  set rc [settle]
+  send_user "\n# rc=$rc for: $cmd\n"
+}
+send "exit\r"
+expect eof
