@@ -22,4 +22,4 @@ Preconditions:
 
 ## Gotchas
 
-- 空の HOME での初回起動は、blink.cmp と friendly-snippets を GitHub から clone し、lazy.nvim が store 内の `doc/tags` を書こうとして `E5113 … E152: Cannot open … for writing` を出す (2026-12 時点)。2 回目以降は出ない。新しいマシンで初回に 1 度出るのと同じ挙動。ネットワークが要る
+- 空の HOME での初回起動は、blink.cmp と friendly-snippets を GitHub から clone し、lazy.nvim が store 内の `doc/tags` を書こうとして `E5113 … E152: Cannot open … for writing` を出す (2026-12 時点、#30)。2 回目以降は出ない。新しいマシンで初回に 1 度出るのと同じ挙動。ネットワークが要る
