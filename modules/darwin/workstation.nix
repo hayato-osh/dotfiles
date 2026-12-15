@@ -15,6 +15,7 @@
     "gitify"
     "google-chrome"
     "google-japanese-ime"
+    "grok-bot"
     "herdr-app"
     "notion"
     "slack"
