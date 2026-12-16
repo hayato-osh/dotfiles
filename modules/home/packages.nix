@@ -32,6 +32,7 @@ let
   # SaaS / プラットフォーム CLI
   serviceCli = with pkgs; [
     _1password-cli
+    rclone
     stripe-cli
     supabase-cli
   ];
