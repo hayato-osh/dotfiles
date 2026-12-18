@@ -5,7 +5,7 @@
 
     globalConfig = {
       tools = {
-        node = "24.22.1";
+        node = "24.24.0";
         # mise は既定で postinstall を走らせない。どちらも postinstall で本体のバイナリを置く。
         # pnpm を aqua (GitHub Releases) から入れないのは、12.x の attestation が
         # mise の期待する workflow 署名でなく検証に落ちるため
