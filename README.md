@@ -40,14 +40,14 @@ server プロファイルの中身:
 - OS — スリープ無効 (蓋を閉じても。画面は 10 分で消えてロック) / フリーズ後の自動再起動 (停電はバッテリーが受ける) / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
 - 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
 - agent 用の標準ユーザーはまだ作らない。HM と常駐は主ユーザーで動く。そのユーザーで動かす物ができたら足す
-- cask — `ghostty` (画面共有での非常用)・Chrome・Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
+- cask — `ghostty` (画面共有での非常用)・Chrome・Google Drive・Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
 - 入口セッション用の `~/entry` (`CLAUDE.md` と、`~/project` / `~/side` に届かせる `.claude/settings.json`)。Remote Control はここで動く
 
 HM の launchd agent はデスクトップにログインしたセッションで動く (`orca serve` も Electron を動かすのでログインが要る)。FileVault を有効にしているので自動ログインはできない。停電などの予定外の再起動のあとは FileVault の解錠画面で止まり、解錠するまで Remote Control も Orca も起動しない。解錠は実機の前でやる (画面共有は解錠前には使えない)。予定した再起動は `sudo fdesetup authrestart` (ssh 越しなら `ssh -t`) で、解錠を済ませた状態で再起動させる。ただし止まるのはログイン画面までで、agent はまだ起動しない。画面共有 (`open vnc://sub`、Tailscale 越しで届く) で 1 度ログインする。それまでは `launchctl print gui/<uid>/...` も `Domain does not support specified action` で失敗する。
 
-宣言できず手でやるもの: FileVault の有効化と復旧キーの保管、各ログイン (`claude` / `tailscale up` / `gh auth login`)、プライバシー権限 (フルディスクアクセス・画面収録・アクセシビリティ。画面共有で入って 1 度だけ許可する)、ユーザーのパスワード。Apple ID は要らない (`masApps` が無い)。1Password はログインしない — CLI だけ入っていて、後で service account のトークン (`OP_SERVICE_ACCOUNT_TOKEN`) で使う。アプリもサインインも無い。
+宣言できず手でやるもの: FileVault の有効化と復旧キーの保管、各ログイン (`claude` / `tailscale up` / `gh auth login` / Google Drive)、プライバシー権限 (フルディスクアクセス・画面収録・アクセシビリティ。画面共有で入って 1 度だけ許可する)、ユーザーのパスワード。Apple ID は要らない (`masApps` が無い)。1Password はログインしない — CLI だけ入っていて、後で service account のトークン (`OP_SERVICE_ACCOUNT_TOKEN`) で使う。アプリもサインインも無い。
 
 初回 switch のあとに手でやること:
 

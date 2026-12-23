@@ -15,6 +15,7 @@
       "android-studio"
       "blackhole-2ch"
       "discord"
+      "google-drive"
       "obsidian"
       "spotify"
       "steam"
