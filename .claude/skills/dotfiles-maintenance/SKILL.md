@@ -30,7 +30,7 @@ description: Nix Flake + nix-darwin + Home Manager で管理する macOS dotfile
 3. **`modules/` にマシン固有のリテラルを書かない**。`/Users/hayato` と書きたくなったら `${host.homeDirectory}`。**git の user.name / user.email はリポジトリに一切書かない** — 追跡外の `~/.config/git/local.conf` が持つ
 4. **cask は GUI アプリ専用**。CLI 専用 cask (`1password-cli` 等) を足さない
 5. **ランタイムは mise の領分**。`nodejs` / `python` / `ruby` / `go` を `packages.nix` に入れない
-6. **`programs.ghostty.package = null;` は意図的**。消さない
+6. **terminal (Rex) は宣言管理の外**。cask / nixpkgs に無く手動インストール。Ghostty / herdr を足し戻さない
 7. **Sheldon 統合は手動配線**。`enableZshIntegration = false;` と `initContent` の `lib.mkBefore` は 1 セット
 8. **`stateVersion` は互換性ピン**。上げない
 9. **`homebrew.onActivation.cleanup = "none";` を勝手に `"zap"` にしない**

@@ -49,7 +49,7 @@ nixpkgs に darwin 版がある GUI アプリ (chrome, slack 等) も cask の�
 
 ## モジュール別の注意点
 
-- **Ghostty** (`modules/home/ghostty.nix`): `package = null;` は意図的。nixpkgs の ghostty は `meta.platforms` に darwin を含まない。バイナリは cask、HM は設定ファイルだけ書く。「直そう」として消さない
+- **Rex (terminal)** — cask も nixpkgs も無く、公式 dmg の手動インストール。同梱の `rex` CLI は `packages.nix` の `rexCli` が PATH に通す。`~/.local/bin` に移さない — Tailscale SSH はコマンド不在でも終了コード 0 を返すので、Rex のフォールバックが効かず `ssh://` 接続が落ちる。フォント・テーマは GUI 設定で `init.lua` からは書けない。設定ファイルを足すなら `xdg.configFile."rex/init.lua"` だけをリンクする (`rex config reload` は手動)。Ghostty / herdr は撤去済みなので戻さない
 - **LazyVim** (`modules/home/nvim/default.nix`): `lazyvim` input (`pfassina/lazyvim-nix`) が **IFD を使う**。darwin 構成は `nix flake check --no-build` では評価できないので `checks` に入れていない。「checks に足しておこう」としない — Linux CI が落ちる
 - **mise** がランタイムと「速く追従したい CLI」を所有する。`packages.nix` に node / python を入れない
 - **git の identity と署名鍵** (`modules/home/git.nix`): `user.name` / `user.email` / `user.signingkey` を宣言せず、`~/.config/git/local.conf` を include するだけ。未設定のマシンでコミットが落ちるのは意図した挙動 (意図しないアドレスで黙って打つより良い)。`signingkey` が per-machine なのは秘密鍵が Secure Enclave から出せず複製できないため — マシンごとに別の鍵になる。`ignores` の `**/.claude/settings.local.json` も外さない

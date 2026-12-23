@@ -13,7 +13,7 @@
 
 ## How to get to it (user POV)
 
-- Ghostty で新しいタブを開く
+- Rex で新しいターミナルを開く
 - 既存のシェルで `exec zsh`
 
 ## Driving it with verify.sh

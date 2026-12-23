@@ -40,7 +40,7 @@ server プロファイルの中身:
 - OS — スリープ無効 (蓋を閉じても。画面は 10 分で消えてロック) / フリーズ後の自動再起動 (停電はバッテリーが受ける) / OS 更新の自動インストール無効 / アプリケーションファイアウォール (ステルスモード) / ゲストユーザー無効、オープンソース版 `tailscaled`
 - 入口 — Tailscale SSH と画面共有。macOS の Remote Login (sshd) は切る
 - agent 用の標準ユーザーはまだ作らない。HM と常駐は主ユーザーで動く。そのユーザーで動かす物ができたら足す
-- cask — `ghostty` (画面共有での非常用)・Chrome・Google Drive・Orca だけ。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
+- cask — Chrome・Google Drive・Orca だけ (terminal は手動インストールの Rex)。作業機の cask (`modules/darwin/workstation.nix`) は入れない。`masApps` も無し
 - CLI — 共通の home モジュールに加えて `syncthing` / `restic`
 - 常駐 (launchd、ログは `~/Library/Logs/<名前>.log`) — `claude remote-control --name sub` (`claude-remote-control`) と `orca serve` (`orca-serve`)。互いに独立していて、片方が落ちてももう片方は動く。`orca serve` は公開アドレスを拒否し、LAN と Tailscale からだけ受ける
 - 入口セッション用の `~/entry` (`CLAUDE.md` と、`~/project` / `~/side` に届かせる `.claude/settings.json`)。Remote Control はここで動く
@@ -54,6 +54,7 @@ HM の launchd agent はデスクトップにログインしたセッション�
 - `sudo tailscale up --ssh --qr` — tailnet へのログインと Tailscale SSH の有効化 (1 度だけ)。マシンに古い登録が残っていたら先に `sudo tailscale logout`
 - `cd ~/entry && claude` を 1 度起動し、trust の確認を受け入れてログインする
 - 続けて `cd ~/entry && claude remote-control --name sub` を手で 1 度打ち、`Enable Remote Control? (y/n)` に y で答える。launchd からは答えられないので、済むまで agent は `Remote Control did not start` で落ち続ける。済んだら Ctrl+C で止めて `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.claude-remote-control`
+- Rex.app を公式 dmg で `/Applications` に入れる。作業機で `rex hosts add sub ssh://<ユーザー名>@sub` を 1 度打つと、`rex -S sub ...` で server のセッションを操作できる (Tailscale SSH 経由。server 側の Rex サーバは無ければ接続時に起動し、切断しても残る)
 - 作業機の Orca を server とペアリングする。server で `orca pair --address "$(tailscale ip -4)"` を打ち、出たリンクを作業機の Orca の Settings → Remote Orca Servers → Add Server に貼る。リンクは使うまで同じ物が出る。作り直すときは `--rotate`
 
 agent が落ちた・止まったときは `launchctl kickstart -k gui/$(id -u)/<label>` で起動し直す。label は Remote Control が `org.nix-community.home.claude-remote-control`、Orca が `com.stablyai.orca.serve`。

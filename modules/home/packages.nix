@@ -49,9 +49,11 @@ let
     ytarchive
   ];
 
-  agentTools = with pkgs; [
-    herdr
-  ];
+  # Rex.app (手動インストール) 同梱の CLI。ssh:// 接続は接続先の PATH から rex を探す。
+  rexCli = pkgs.runCommandLocal "rex-cli" { } ''
+    mkdir -p $out/bin
+    ln -s "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" $out/bin/rex
+  '';
 
   # Neovim が PATH から呼ぶ LSP / formatter / linter
   # nixfmt と statix は LazyVim の lang.nix extra が conform / nvim-lint に配線する。
@@ -106,8 +108,8 @@ in
     ++ nodeTools
     ++ serviceCli
     ++ mediaTools
-    ++ agentTools
     ++ nvimTools
     ++ macTools
+    ++ [ rexCli ]
     ++ serverTools;
 }

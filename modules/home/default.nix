@@ -5,9 +5,7 @@
     ./atuin.nix
     ./claude-code.nix
     ./direnv.nix
-    ./ghostty.nix
     ./git.nix
-    ./herdr.nix
     ./mise.nix
     ./nh.nix
     ./nix-index.nix
