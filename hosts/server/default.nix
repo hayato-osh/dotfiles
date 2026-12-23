@@ -15,6 +15,7 @@
     casks = [
       "ghostty" # 画面共有で入ったときの非常用
       "google-chrome"
+      "google-drive" # 録画 (~/Movies/soshina) の保存先
       "stablyai/orca/orca" # orca serve (modules/home/remote-control.nix)
     ];
   };
