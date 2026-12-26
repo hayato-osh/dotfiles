@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `zsh-rc` rc がエラー無く最後まで走り、プロンプトが出る
-- `sheldon-sync` `zsh/sync/*.zsh` が即時に読まれる
+- `sheldon-sync` `zsh/sync/*.zsh` が即時に読まれる (中身があるのは `vite-plus.zsh` だけで、`~/.vite-plus/env` があれば source する)
 - `sheldon-defer` `zsh/defer/*.zsh` と zsh-completions / zsh-syntax-highlighting が zsh-defer 経由で読まれる
 - `prompt` starship のプロンプトが出る
 - `hooks` atuin / mise / direnv / zoxide が関数として入る
@@ -22,7 +22,8 @@ Preconditions:
 
 - `$V doctor` が `ok:`
 
-- **起動と遅延読み込み。** `$V zsh shell-startup 'alias ls g lg' 'whence -w zsh-defer _zsh_highlight prompt_starship_precmd _atuin_search mise' 'echo $HISTFILE'`。`.txt` で `ls='eza --icons'`・`g=git`・`lg=lazygit` (`defer/alias.zsh` 由来)、5 つとも `function`、HISTFILE が sandbox 下、各行 `# rc=0` を見る
+- **起動と遅延読み込み。** `$V zsh shell-startup 'alias ls g lg' 'whence -w zsh-defer _zsh_highlight prompt_starship_precmd _atuin_search mise _direnv_hook __zoxide_hook z' 'echo $HISTFILE'`。`.txt` で `ls='eza --icons'`・`g=git`・`lg=lazygit` (`defer/alias.zsh` 由来)、8 つとも `function`、HISTFILE が sandbox 下、各行 `# rc=0` を見る
+- **即時読み込み (sync)。** `mkdir -p "$VERIFY_ROOT/run/home/.vite-plus" && echo 'export VERIFY_SYNC_MARKER=loaded' >"$VERIFY_ROOT/run/home/.vite-plus/env"` (`VERIFY_ROOT` 未設定なら `$TMPDIR/verify-dotfiles`) のあと `$V zsh sheldon-sync 'echo $VERIFY_SYNC_MARKER'`。`loaded` が出る。終わったら `.vite-plus` を消す
 - **プロンプト。** 同じ `.txt` の各入力行の前に `❯` と、カレントディレクトリと git ブランチの行が出ている
 - **sheldon キャッシュ。** `$V zsh sheldon-cache 'command cat ~/.cache/sheldon.zsh.key' 'readlink ~/.config/sheldon/plugins.toml'`。2 行の出力が同じ store path
 - **履歴。** `$V zsh history 'echo verify-marker'` のあと `$V zsh history-read 'grep -c verify-marker ~/.zsh_history'`。1 以上
