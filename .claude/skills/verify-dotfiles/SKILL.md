@@ -29,7 +29,7 @@ sandbox の世代が今のチェックアウトから評価した世代と同じ
 
 ## Drive
 
-- **対話 zsh** — `$V zsh <名前> '<コマンド>' …`。引数 1 つが 1 行の入力。expect が `zsh -d -i` を起動し、rc の完了と zsh-defer の遅延読み込みを待ってから 1 行ずつ打つ。各行の終了コードを `# rc=N for: …` で記録する
+- **対話 zsh** — `$V zsh <名前> '<コマンド>' …`。引数 1 つが 1 行の入力。expect が `zsh -d -i` を起動し、最初のプロンプトと zsh-defer の遅延読み込みを待ってから 1 行ずつ打つ。各行の終了コードを `# rc=N for: …` で記録する
 - **単発コマンド** — `$V run <名前> <コマンド> …`。sandbox の HOME と PATH (`gen/home-path/bin` が先頭) で 1 コマンドだけ動かす。rc は読まない。git / ssh / nvim の設定確認向け
 
 機能ごとの手順は [`features/README.md`](features/README.md) から辿る。
