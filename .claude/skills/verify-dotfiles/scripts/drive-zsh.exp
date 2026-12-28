@@ -14,9 +14,14 @@ proc settle {} {
   }
 }
 
-# Startup: the first sentinel proves the rc finished and zle took input.
-# zsh-defer then loads deferred plugins while the line editor is idle.
-settle
+# Startup: type nothing until the prompt is drawn. Keys sent before zle is up can
+# leave the zsh-defer queue unloaded, and deferred aliases then look missing.
+# zsh-defer loads the plugins while the line editor is idle.
+expect {
+  -re {❯} {}
+  timeout { send_user "\nverify: timeout waiting for first prompt\n"; exit 1 }
+  eof { send_user "\nverify: shell exited early\n"; exit 1 }
+}
 sleep 2
 settle
 
